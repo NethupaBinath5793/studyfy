@@ -24,13 +24,16 @@ class _NotesScreenState extends State<NotesScreen> {
     FirebaseFirestore.instance.collection('notes').snapshots().listen((snapshot) {
       if (mounted) {
         setState(() {
-          _notes = snapshot.docs.map((doc) => Note(
-            id: doc.id,
-            title: doc['title'],
-            content: doc['content'],
-            subject: doc['subject'] ?? "General",
-            isPinned: doc['isPinned'] ?? false
-          )).toList();
+          _notes = snapshot.docs.map((rawDoc) {
+            final doc = rawDoc.data() as Map<String, dynamic>? ?? {};
+            return Note(
+              id: rawDoc.id,
+              title: doc['title']?.toString() ?? 'Untitled',
+              content: doc['content']?.toString() ?? '',
+              subject: doc['subject']?.toString() ?? 'General',
+              isPinned: doc['isPinned'] as bool? ?? false,
+            );
+          }).toList();
           _loading = false;
         });
       }

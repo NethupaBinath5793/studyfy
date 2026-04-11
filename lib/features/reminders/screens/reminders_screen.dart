@@ -60,7 +60,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
               int high = 0;
               if (snapshot.hasData) {
                 total = snapshot.data!.docs.length;
-                high = snapshot.data!.docs.where((doc) => doc['priority'] == 'High').length;
+                high = snapshot.data!.docs.where((doc) {
+                  final data = doc.data() as Map<String, dynamic>? ?? {};
+                  return data['priority'] == 'High';
+                }).length;
               }
               return Padding(
                 padding: const EdgeInsets.all(20),
@@ -92,12 +95,12 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: docs.length,
                   itemBuilder: (context, index) {
-                    final doc = docs[index];
+                    final data = docs[index].data() as Map<String, dynamic>? ?? {};
                     return _reminderCard(
-                      doc['title'], 
-                      doc['description'], 
-                      doc['date'], 
-                      doc['priority'] ?? "High", 
+                      data['title']?.toString() ?? 'Untitled',
+                      data['description']?.toString() ?? '',
+                      data['date']?.toString() ?? '',
+                      data['priority']?.toString() ?? 'High',
                       const Color(0xFFB8CDE1)
                     );
                   },

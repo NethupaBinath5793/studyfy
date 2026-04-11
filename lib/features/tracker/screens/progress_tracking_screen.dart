@@ -43,7 +43,10 @@ class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
 
     FirebaseFirestore.instance.collection('assignments').snapshots().listen((snapshot) {
       if (mounted && snapshot.docs.isNotEmpty) {
-        int done = snapshot.docs.where((doc) => doc['status'] == 1).length; // 1 is done index
+        int done = snapshot.docs.where((rawDoc) {
+          final doc = rawDoc.data() as Map<String, dynamic>? ?? {};
+          return doc['status'] == 1;
+        }).length;
         int total = snapshot.docs.length;
         setState(() {
           _completedAssignments = done;

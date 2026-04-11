@@ -23,12 +23,15 @@ class _PlannerScreenState extends State<PlannerScreen> {
     FirebaseFirestore.instance.collection('planner_sessions').snapshots().listen((snapshot) {
       if (mounted) {
         setState(() {
-          sessions = snapshot.docs.map((doc) => {
-            "id": doc.id,
-            "title": doc['title'],
-            "duration": doc['duration'],
-            "subject": doc['subject'],
-            "isDone": doc['isDone'] ?? false,
+          sessions = snapshot.docs.map((rawDoc) {
+            final doc = rawDoc.data() as Map<String, dynamic>? ?? {};
+            return {
+              "id": rawDoc.id,
+              "title": doc['title']?.toString() ?? 'Untitled',
+              "duration": doc['duration']?.toString() ?? '0 min',
+              "subject": doc['subject']?.toString() ?? 'General',
+              "isDone": doc['isDone'] as bool? ?? false,
+            };
           }).toList();
         });
       }
